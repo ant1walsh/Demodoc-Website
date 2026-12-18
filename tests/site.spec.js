@@ -64,6 +64,18 @@ test.describe('Rendering and navigation', () => {
     await page.getByRole('button', { name: 'book a consultation' }).first().click();
     await expect(page.locator('h1').first()).toContainText('Built by operators');
   });
+  test('consult images load after in-app navigation (no refresh)', async ({ page, isMobile }) => {
+    await page.goto('/');
+    if (isMobile) await page.getByRole('button', { name: /open menu/i }).click();
+    await page.getByRole('button', { name: 'book a consultation' }).first().click();
+    await expect(page).toHaveURL(/\/consult\/$/);
+    const imgs = page.locator('img[src*="headshot"], img[src*="logo-"]');
+    await expect(imgs).toHaveCount(5);
+    for (const img of await imgs.all()) {
+      await img.scrollIntoViewIfNeeded();
+      await expect.poll(() => img.evaluate(el => el.complete && el.naturalWidth > 0)).toBe(true);
+    }
+  });
   test('mobile menu opens and closes with Escape', async ({ page, isMobile }) => {
     test.skip(!isMobile, 'mobile only');
     await page.goto('/');
